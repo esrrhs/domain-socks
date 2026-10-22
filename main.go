@@ -61,7 +61,7 @@ type flagPtrs struct {
 // 默认值（命令行显式传参由 flag 包覆盖），传空 config 即可得到内置默认。
 func defineFlags(fs *flag.FlagSet, cfg *config) *flagPtrs {
 	p := &flagPtrs{}
-	p.socks = fs.String("socks", cfg.String("socks", "192.168.1.101:1081"), "upstream socks5")
+	p.socks = fs.String("socks", cfg.String("socks", "192.168.1.101:1080"), "upstream socks5")
 	fs.String("config", "", "key=value config file supplying flag defaults (comments with #; command line overrides the file; this flag itself is command-line only)")
 	p.socksUser = fs.String("socks-user", cfg.String("socks-user", ""), "upstream socks5 username")
 	p.socksPass = fs.String("socks-pass", cfg.String("socks-pass", ""), "upstream socks5 password")

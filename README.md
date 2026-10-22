@@ -61,7 +61,7 @@ A config file that became unparseable keeps the running configuration: the reloa
 ### Options
 
 - `-config`: Path to a `key=value` config file supplying defaults for all other options (see Config File above; command line wins)
-- `-socks`: Upstream SOCKS5 proxy address (default: `192.168.1.101:1081`)
+- `-socks`: Upstream SOCKS5 proxy address (default: `192.168.1.101:1080`)
 - `-socks-user`: Upstream SOCKS5 username (optional, RFC 1929)
 - `-socks-pass`: Upstream SOCKS5 password (optional, RFC 1929)
 - `-dns`: DNS listen address (UDP/TCP, default: `[::]:1053`). A wildcard host (`[::]` / `0.0.0.0` / empty) binds one dual-stack socket serving both IPv4 and IPv6 traffic, automatically falling back to IPv4-only wildcard if the kernel lacks an IPv6 stack. An explicit address such as `127.0.0.1:1053` binds exactly as given. The wildcard relies on the firewall's default WAN `input` reject (standard on OpenWrt) to avoid exposure upstream

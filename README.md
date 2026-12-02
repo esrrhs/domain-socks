@@ -1,5 +1,9 @@
 # domain-socks
 
+> **Disclaimer.** This project is intended only for network protocol research, weak-network connectivity testing, and diagnostics in environments you are authorized to operate. Do not use it in any way that violates local laws or regulations, bypasses billing systems, or accesses networks without authorization. The authors accept no liability for misuse.
+>
+> **Empty shell by design.** domain-socks ships with **no** nodes, **no** subscription import and **no** rule sets or GeoIP database. Routing rules are generic modules that you load yourself (`-direct-domains-file`, `-proxy-domains-file`, `-geoip`). Any third-party rule list or database you use is a *Third-party project, not audited or maintained by this repo*.
+
 [![Test](https://github.com/esrrhs/domain-socks/actions/workflows/test.yml/badge.svg)](https://github.com/esrrhs/domain-socks/actions/workflows/test.yml)
 [![Go Report Card](https://goreportcard.com/badge/github.com/esrrhs/domain-socks)](https://goreportcard.com/report/github.com/esrrhs/domain-socks)
 
@@ -8,7 +12,7 @@ A lightweight Fake-IP transparent proxy client designed for OpenWrt and Linux ro
 
 ## Features
 
-- **Smart CN & Direct Split Routing**: Powered by [`gohome/dns`](https://github.com/esrrhs/gohome). Built-in `.cn` TLDs and major Chinese domestic domains resolve directly to real IPs; traffic connects directly without touching the proxy. Non-CN/proxy domains receive Fake-IPs and are routed via SOCKS5.
+- **Direct / Proxy Split Routing**: Powered by [`gohome/dns`](https://github.com/esrrhs/gohome). Domains matching your direct list (plus `.cn` TLDs) resolve directly to real IPs; traffic connects directly without touching the proxy. Proxy domains receive Fake-IPs and are routed via SOCKS5.
 - **Fake-IP DNS Server**: Responds immediately with Fake-IP addresses (`198.18.0.0/15`) for proxy domains to avoid DNS pollution and speed up connection establishment.
 - **Transparent Redirect**: Works with Linux iptables/nftables `REDIRECT` (`SO_ORIGINAL_DST`, IPv4) or `TPROXY` (dual-stack, IPv4 + IPv6).
 - **Domain Restoration & Sniffing**:
@@ -67,9 +71,9 @@ A config file that became unparseable keeps the running configuration: the reloa
 - `-dns`: DNS listen address (UDP/TCP, default: `[::]:1053`). A wildcard host (`[::]` / `0.0.0.0` / empty) binds one dual-stack socket serving both IPv4 and IPv6 traffic, automatically falling back to IPv4-only wildcard if the kernel lacks an IPv6 stack. An explicit address such as `127.0.0.1:1053` binds exactly as given. The wildcard relies on the firewall's default WAN `input` reject (standard on OpenWrt) to avoid exposure upstream
 - `-listen`: Transparent redirect TCP listen address (default: `0.0.0.0:12345`)
 - `-direct-dns`: Upstream DNS servers for domestic queries (comma-separated, default: `223.5.5.5:53,119.29.29.29:53`)
-- `-direct-domains-file`: Optional file path containing extra direct domains (supports line list and dnsmasq format)
-- `-proxy-domains-file`: Optional file path containing extra proxy domains (supports line list and dnsmasq format)
-- `-geoip`: Optional `GeoLite2-Country.mmdb` path used for IP-based CN split routing
+- `-direct-domains-file`: Optional user-supplied file path containing direct domains (none bundled) (supports line list and dnsmasq format)
+- `-proxy-domains-file`: Optional user-supplied file path containing proxy domains (none bundled) (supports line list and dnsmasq format)
+- `-geoip`: Optional country `.mmdb` database path (supplied by you; not bundled) used for IP-based direct/proxy split routing
 - `-disable-aaaa`: Return empty `NOERROR` for proxy-domain AAAA queries to prevent IPv6 bypass leak (default: `true`; pass `-disable-aaaa=false` to forward AAAA normally)
 - `-udplisten`: Transparent UDP REDIRECT listen address for SOCKS5 UDP ASSOCIATE relay (IPv4 only; default: disabled; e.g. `0.0.0.0:12346`). Requires a matching `nat ... -p udp -j REDIRECT` rule — set `ENABLE_UDP=1` in the init script to install it
 - `-tproxy`: TCP TPROXY dual-stack listen address (default: disabled; e.g. `:12345`). Mutually exclusive with `-listen`; enables interception of native IPv6 traffic. Requires `mangle ... -j TPROXY` rules plus `fwmark` policy routing (see below)

@@ -70,7 +70,7 @@ func defineFlags(fs *flag.FlagSet, cfg *config) *flagPtrs {
 	p.directDNS = fs.String("direct-dns", cfg.String("direct-dns", "223.5.5.5:53,119.29.29.29:53"), "domestic upstream DNS servers (comma-separated)")
 	p.directDomainsFile = fs.String("direct-domains-file", cfg.String("direct-domains-file", ""), "optional file containing extra direct domains (e.g. dnsmasq format or line list)")
 	p.proxyDomainsFile = fs.String("proxy-domains-file", cfg.String("proxy-domains-file", ""), "optional file containing extra proxy domains (e.g. dnsmasq format or line list)")
-	p.geoipFile = fs.String("geoip", cfg.String("geoip", ""), "optional GeoLite2-Country.mmdb path for IP-based CN split routing")
+	p.geoipFile = fs.String("geoip", cfg.String("geoip", ""), "optional user-supplied country .mmdb path for IP-based split routing (not bundled)")
 	p.disableAAAA = fs.Bool("disable-aaaa", cfg.Bool("disable-aaaa", true), "answer AAAA queries of proxy domains with empty NOERROR to prevent IPv6 bypass leak")
 	p.udpListen = fs.String("udplisten", cfg.String("udplisten", ""), "transparent UDP redirect listen (empty disables UDP relay, e.g. 0.0.0.0:12346; requires matching nat REDIRECT rule)")
 	p.tproxyListen = fs.String("tproxy", cfg.String("tproxy", ""), "TCP TPROXY dual-stack listen (e.g. :12345); enables IPv6 interception; requires mangle TPROXY + policy routing; mutually exclusive with -listen")
@@ -220,6 +220,11 @@ func main() {
 	// 1. 初始化 gohome DNS Resolver 配置
 	cfg := ghdns.DefaultConfig()
 	cfg.EnableFakeIP = true // 代理域名返回 Fake-IP；国内直连域名返回真实 IP
+	// Fake-IP 映射实际永不过期：客户端（Android 等）可能长期缓存旧 Fake-IP，
+	// 映射过期后反查失败会把假 IP 当目标送上游，表现为连通性探测失败（叹号）。
+	// gohome 把 TTL<=0 当作默认 2 小时，所以这里用一个极大值代替“永久”；
+	// 地址池满时由 gohome 强制回收游标位置，内存有上界。
+	cfg.FakeIPTTL = 100 * 365 * 24 * time.Hour
 	if opts.directDNS != "" {
 		cfg.DirectUpstreams = strings.Split(opts.directDNS, ",")
 	}

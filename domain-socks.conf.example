@@ -34,7 +34,7 @@ socks = 192.168.1.101:1080
 #direct-domains-file = /etc/domain-socks/direct.list
 #proxy-domains-file = /etc/domain-socks/proxy.list
 
-# --- optional GeoIP-based CN split routing ---
+# --- optional GeoIP-based split routing (bring your own .mmdb; none is bundled) ---
 #geoip = /etc/domain-socks/GeoLite2-Country.mmdb
 
 # --- IPv6 leak guard: keep true unless the upstream itself is IPv6-only ---
